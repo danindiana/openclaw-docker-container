@@ -1,0 +1,17 @@
+digraph build_layers {
+    graph [bgcolor="#0d1117", rankdir=LR, fontname="Helvetica",
+           fontcolor="#e6edf3", labelloc="t", fontsize=20,
+           label="Dockerfile: layers of openclaw-sandbox:latest"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d",
+           style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18",
+           fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7",
+           penwidth=1.6, arrowsize=0.9];
+  l1 [label="FROM node:26-slim", color="#58a6ff", fillcolor="#0d3a6b"];
+  l2 [label="apt: git curl ca-certificates\nripgrep jq procps", color="#3fb950", fillcolor="#1f2937"];
+  l3 [label="npm i -g openclaw@2026.9.8\n(version pinned)", color="#3fb950", fillcolor="#1f2937"];
+  l4 [label="ENV OLLAMA_API_KEY=ollama-local\nUSER node, WORKDIR /home/node", color="#bc8cff"];
+  l5 [label="CMD openclaw gateway run\nEXPOSE 18789", color="#d29922"];
+  l1 -> l2 -> l3 -> l4 -> l5;
+  n [label="OLLAMA_API_KEY is a placeholder: the bundled\nOllama plugin only registers when it is set", shape=note, color="#8b949e"]; l4 -> n [style=dashed];
+}

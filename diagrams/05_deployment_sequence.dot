@@ -1,0 +1,20 @@
+digraph deployment {
+    graph [bgcolor="#0d1117", rankdir=LR, fontname="Helvetica",
+           fontcolor="#e6edf3", labelloc="t", fontsize=20,
+           label="Deployment sequence, including the read-only rootfs failure"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d",
+           style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18",
+           fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7",
+           penwidth=1.6, arrowsize=0.9];
+  s1 [label="1 backup ~/.openclaw", color="#3fb950", fillcolor="#1f2937"];
+  s2 [label="2 build image", color="#3fb950", fillcolor="#1f2937"];
+  s3 [label="3 network + egress unit\n+ UFW rule", color="#bc8cff"];
+  s4 [label="4 copy state, rewrite paths,\nbaseUrl -> host.docker.internal", color="#58a6ff", fillcolor="#13294d"];
+  s5 [label="5 docker run (first try)", color="#58a6ff", fillcolor="#13294d"];
+  f [label="restart loop:\n'Unable to create fallback temp dir\n/home/node/.cache/openclaw-1000'", color="#f85149"];
+  fx [label="fix: --tmpfs /home/node/.cache\n(uid 1000)", color="#d29922"];
+  s6 [label="6 gateway ready", color="#3fb950", fillcolor="#1f2937"];
+  s7 [label="7 verify: probes, agent turn,\ndaemon restart", color="#3fb950", fillcolor="#1f2937"];
+  s1->s2->s3->s4->s5; s5->f [color="#f85149"]; f->fx [color="#d29922"]; fx->s6; s6->s7;
+}

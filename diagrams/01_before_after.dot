@@ -1,0 +1,20 @@
+digraph before_after {
+    graph [bgcolor="#0d1117", rankdir=TB, fontname="Helvetica",
+           fontcolor="#e6edf3", labelloc="t", fontsize=20,
+           label="Before and after: where the OpenClaw gateway and its agents run"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d",
+           style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18",
+           fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7",
+           penwidth=1.6, arrowsize=0.9];
+  subgraph cluster_b { label="BEFORE (host, on demand)"; style="rounded,dashed"; color="#f85149"; fontcolor="#f85149";
+    hb [label="openclaw gateway run &\n(manual, dies at reboot)\nno systemd unit", color="#f0883e"];
+    ab [label="agent shell/file tools\nrun as the host user\nfull home directory access", color="#f85149"];
+    hb -> ab [color="#f85149"]; }
+  subgraph cluster_a { label="AFTER (container 'openclaw')"; style="rounded"; color="#3fb950"; fontcolor="#3fb950";
+    ha [label="gateway, --restart unless-stopped\nread-only rootfs, caps dropped\nport 127.0.0.1:18789 only", color="#58a6ff", fillcolor="#13294d"];
+    aa [label="agent tools run as 'node'\nsee only the mounted state dir", color="#3fb950", fillcolor="#1f2937"];
+    ha -> aa [color="#3fb950"]; }
+  ol [label="host Ollama :11434", color="#39c5cf", fillcolor="#0d2e2e"];
+  hb -> ol [label="127.0.0.1", style=dashed]; ha -> ol [label="host.docker.internal\n(UFW: container subnet only)", color="#39c5cf"];
+}

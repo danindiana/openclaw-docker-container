@@ -1,0 +1,18 @@
+digraph model_drift {
+    graph [bgcolor="#0d1117", rankdir=LR, fontname="Helvetica",
+           fontcolor="#e6edf3", labelloc="t", fontsize=20,
+           label="Model list drift: frozen onboarding list vs runtime discovery"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d",
+           style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18",
+           fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7",
+           penwidth=1.6, arrowsize=0.9];
+  on [label="2026-09-10 onboarding\n35 models written into config", color="#58a6ff", fillcolor="#13294d"];
+  disk [label="Ollama today: 31 tags on disk\n(30 chat/vision + 1 embedding)", color="#39c5cf", fillcolor="#0d2e2e"];
+  st [label="20 configured, no longer on disk\n(including the primary,\nqwen3-coder:30b-a3b-q8_0 -> 404)", color="#f85149"];
+  ms [label="16 on disk, not configured", color="#f0883e"];
+  fix [label="fix: models = [] in container config\nOpenClaw discovers from /api/tags at runtime", color="#3fb950", fillcolor="#1f2937"];
+  res [label="30 models listed, matches disk\nall default to contextTokens 32768", color="#3fb950", fillcolor="#1f2937"];
+  on -> st; disk -> ms; st -> fix; ms -> fix; fix -> res;
+  note [label="trade-off: per-model overrides (e.g. a larger\ncontextTokens) must be re-added by hand", shape=note, color="#d29922"]; res -> note [style=dashed];
+}

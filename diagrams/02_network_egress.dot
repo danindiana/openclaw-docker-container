@@ -1,0 +1,21 @@
+digraph network_egress {
+    graph [bgcolor="#0d1117", rankdir=LR, fontname="Helvetica",
+           fontcolor="#e6edf3", labelloc="t", fontsize=20,
+           label="Network and egress policy for the openclaw-sbx network (172.31.0.0/24)"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d",
+           style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18",
+           fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7",
+           penwidth=1.6, arrowsize=0.9];
+  c [label="container\n172.31.0.2", color="#58a6ff", fillcolor="#13294d"];
+  subgraph cluster_f { label="host firewall"; style=rounded; color="#bc8cff"; fontcolor="#bc8cff";
+    du [label="DOCKER-USER\n-s 172.31.0.0/24 -> OPENCLAW-SBX-EGRESS", color="#bc8cff"];
+    ch [label="chain: REJECT 10/8, 172.16/12,\n192.168/16, 169.254/16, 100.64/10\nthen RETURN", color="#f0883e"];
+    ufw [label="UFW INPUT: allow 172.31.0.0/24\nto port 11434/tcp", color="#bc8cff"]; du -> ch; }
+  inet [label="internet\n(allowed)", color="#3fb950", fillcolor="#1f2937"];
+  lan [label="LAN hosts, cloud metadata,\nTika :9998, Meilisearch :7700\n(blocked)", color="#f85149"];
+  ol [label="host Ollama :11434\n(allowed)", color="#39c5cf", fillcolor="#0d2e2e"];
+  c -> du [label="forwarded traffic"]; ch -> inet [color="#3fb950", label="RETURN"]; ch -> lan [color="#f85149", label="REJECT"];
+  c -> ufw [label="to host gateway IP\n(INPUT path)", color="#39c5cf"]; ufw -> ol [color="#39c5cf"];
+  sd [label="openclaw-sandbox-egress.service\nre-applies chain after docker starts", shape=note, color="#d29922"]; sd -> ch [style=dashed, color="#d29922"];
+}

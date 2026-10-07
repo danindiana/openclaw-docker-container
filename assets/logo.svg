@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+  <defs>
+    <linearGradient id="claw" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff3d9a"/><stop offset="100%" stop-color="#ff8a3a"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#39d0ff"/><stop offset="100%" stop-color="#2e8b57"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="640" height="200" fill="#0a0e12"/>
+  <g transform="translate(110,100)">
+    <!-- container outline -->
+    <rect x="-70" y="-62" width="140" height="124" rx="10" fill="none" stroke="url(#box)" stroke-width="3" filter="url(#glow)"/>
+    <!-- lobster inside -->
+    <g filter="url(#glow)" stroke="url(#claw)" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M-30,-30 q-14,-14 -4,-26 q12,2 14,16 z"/>
+      <path d="M30,-30 q14,-14 4,-26 q-12,2 -14,16 z"/>
+      <ellipse cx="0" cy="-6" rx="20" ry="26"/>
+      <path d="M-14,20 l-8,16 M0,22 v18 M14,20 l8,16"/>
+    </g>
+    <circle cx="-7" cy="-14" r="3" fill="#3fb950"/><circle cx="7" cy="-14" r="3" fill="#3fb950"/>
+  </g>
+  <text x="220" y="96" font-family="Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#e6edf3">openclaw</text>
+  <text x="220" y="136" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#39d0ff">in a locked-down container</text>
+</svg>

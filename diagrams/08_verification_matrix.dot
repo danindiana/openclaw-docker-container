@@ -1,0 +1,24 @@
+digraph verification {
+    graph [bgcolor="#0d1117", rankdir=TB, fontname="Helvetica",
+           fontcolor="#e6edf3", labelloc="t", fontsize=20,
+           label="Verification matrix (observed 2026-10-06; reboot and IPv6 NOT tested)"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d",
+           style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18",
+           fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7",
+           penwidth=1.6, arrowsize=0.9];
+  node [color="#3fb950", fillcolor="#1f2937"];
+  ok1 [label="host -> 127.0.0.1:18789\nHTTP 200"];
+  ok2 [label="container -> host Ollama /api/tags\nHTTP 200"];
+  ok3 [label="container -> internet\nHTTP 200"];
+  ok4 [label="agent shell tool: user 'node',\nno /home/<host user>"];
+  ok5 [label="systemctl restart docker:\ncontainer + egress chain return;\nLAN still blocked, Ollama still reachable"];
+  node [color="#f85149"];
+  bl1 [label="container -> LAN gateway\nblocked"]; bl2 [label="container -> LAN camera\nblocked"];
+  bl3 [label="container -> 169.254.169.254\nblocked"]; bl4 [label="container -> host Tika/Meilisearch\nblocked"];
+  node [color="#d29922", fillcolor="#161b22"];
+  nt [label="not tested: full machine reboot, IPv6", shape=note];
+  {rank=same; ok1 ok2 ok3 ok4} {rank=same; bl1 bl2 bl3 bl4}
+  ok1->ok5 [style=invis]; bl1->nt [style=invis];
+  ok1 -> bl1 [style=invis]; ok2 -> bl2 [style=invis]; ok3 -> bl3 [style=invis]; ok4 -> bl4 [style=invis];
+}

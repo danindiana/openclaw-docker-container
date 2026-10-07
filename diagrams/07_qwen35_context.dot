@@ -1,0 +1,17 @@
+digraph qwen_ctx {
+    graph [bgcolor="#0d1117", rankdir=LR, fontname="Helvetica",
+           fontcolor="#e6edf3", labelloc="t", fontsize=20,
+           label="qwen3.5:9b-vram-fit as the primary model at full native context"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d",
+           style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18",
+           fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7",
+           penwidth=1.6, arrowsize=0.9];
+  base [label="qwen3.5:9b\nnative ctx 262144", color="#58a6ff", fillcolor="#0d3a6b"];
+  tag [label="Ollama tag qwen3.5:9b-vram-fit\nnum_ctx 262144, num_batch 1024\n100% GPU, ~16 GB", color="#39c5cf", fillcolor="#0d2e2e"];
+  ov [label="OpenClaw override entry\ncontextWindow = contextTokens = 262144\nmaxTokens 8192, reasoning off", color="#bc8cff"];
+  pr [label="agents.defaults.model.primary", color="#d29922"];
+  chk [label="verified: agent shell-tool turn OK\nollama ps: 100% GPU, CONTEXT 262144", color="#3fb950", fillcolor="#1f2937"];
+  base -> tag -> ov -> pr -> chk;
+  why [label="reasoning off: earlier tests found reasoning-only\nstalls on this model family when thinking was on", shape=note, color="#8b949e"]; ov -> why [style=dashed];
+}

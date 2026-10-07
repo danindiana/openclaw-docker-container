@@ -1,0 +1,21 @@
+digraph hardening {
+    graph [bgcolor="#0d1117", rankdir=TB, fontname="Helvetica",
+           fontcolor="#e6edf3", labelloc="t", fontsize=20,
+           label="Container hardening flags and what each one limits"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d",
+           style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18",
+           fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7",
+           penwidth=1.6, arrowsize=0.9];
+  r [label="docker run ... openclaw-sandbox:latest", color="#58a6ff", fillcolor="#13294d"];
+  node [color="#3fb950", fillcolor="#1f2937"];
+  a [label="--read-only + tmpfs /tmp, /home/node/.cache\nroot filesystem cannot be modified"];
+  b [label="--cap-drop ALL\nno Linux capabilities"];
+  c [label="--security-opt no-new-privileges\nno setuid escalation"];
+  d [label="--pids-limit 512 --memory 4g\nfork bombs / runaway memory contained"];
+  e [label="-p 127.0.0.1:18789:18789\nnot reachable from the LAN"];
+  f [label="user 'node' (uid 1000), -v state dir only\nno host home directory"];
+  g [label="--network openclaw-sbx\nLAN-blocking egress chain", color="#39c5cf", fillcolor="#0d2e2e"];
+  h [label="--restart unless-stopped\nreal service lifecycle", color="#d29922"];
+  r -> {a b c d e f g h};
+}

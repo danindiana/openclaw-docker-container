@@ -1,0 +1,14 @@
+[Unit]
+Description=Egress policy for the OpenClaw container Docker network
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/openclaw-sandbox-egress.sh start
+ExecStop=/usr/local/sbin/openclaw-sandbox-egress.sh stop
+
+[Install]
+WantedBy=multi-user.target
