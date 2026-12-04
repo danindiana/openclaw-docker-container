@@ -27,8 +27,13 @@ jobs:
             tmpsvg="$(mktemp --suffix=.svg)"
             tmppng="$(mktemp --suffix=.png)"
             dot -Tsvg "$dotfile" -o "$tmpsvg"
-            if ! diff -q "$tmpsvg" "${base}.svg" > /dev/null; then
-              echo "::error file=${dotfile}::rendered SVG does not match committed ${base}.svg — re-render and commit"
+            # Compare content (node/edge/cluster counts + every text label), not byte-for-byte:
+            # SVG coordinates depend on the Graphviz version and installed fonts, which differ
+            # between a laptop and the runner. This still fails if a .dot was edited without
+            # re-rendering its SVG.
+            sig() { printf '%s %s %s\n' "$(grep -c 'class="node"' "$1")" "$(grep -c 'class="edge"' "$1")" "$(grep -c 'class="cluster"' "$1")"; grep -oP '(?<=>)[^<]+(?=</text>)' "$1"; }
+            if ! diff -q <(sig "$tmpsvg") <(sig "${base}.svg") > /dev/null; then
+              echo "::error file=${dotfile}::rendered SVG content does not match committed ${base}.svg — re-render and commit"
               fail=1
             fi
             # PNG is not byte-stable across Graphviz builds; smoke-test only.
