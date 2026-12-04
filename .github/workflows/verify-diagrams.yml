@@ -4,9 +4,11 @@ on:
   push:
     paths:
       - "diagrams/**"
+      - ".github/workflows/verify-diagrams.yml"
   pull_request:
     paths:
       - "diagrams/**"
+      - ".github/workflows/verify-diagrams.yml"
 
 jobs:
   render-and-diff:
