@@ -11,4 +11,5 @@ exec docker run -d --name openclaw --restart unless-stopped \
   --read-only --tmpfs /tmp --tmpfs /home/node/.cache:uid=1000,gid=1000 \
   --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 4g \
   -v "$STATE":/home/node/.openclaw \
+  -v /run/netrepair:/run/netrepair:ro \
   openclaw-sandbox:latest

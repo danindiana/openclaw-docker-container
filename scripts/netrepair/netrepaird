@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""netrepaird - tiny root daemon letting sandboxed agents repair host networking.
+
+Unix socket only. One verb per connection, NO arguments. Fixed command table.
+Mutating verbs are refused while the network looks healthy, are rate-limited,
+serialised, and logged. Firewall (ufw/iptables) is deliberately NOT reachable.
+"""
+import os, socket, subprocess, struct, threading, time, grp
+
+SOCK = "/run/netrepair/netrepair.sock"
+IFACE = "eno1"
+CON = "Ethernet connection 1"
+GW = "192.168.1.254"
+COOLDOWN = 60          # seconds between mutating actions
+lock = threading.Lock()
+last_mut = 0.0
+
+def run(cmd, t=30):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=t)
+        return f"$ {' '.join(cmd)}\n{(r.stdout + r.stderr).strip()}\n"
+    except Exception as e:
+        return f"$ {' '.join(cmd)}\nERROR: {e}\n"
+
+def ok(cmd, t=8):
+    try: return subprocess.run(cmd, capture_output=True, timeout=t).returncode == 0
+    except Exception: return False
+
+def health():
+    gw = ok(["ping", "-c2", "-W1", GW])
+    inet = ok(["ping", "-c2", "-W1", "1.1.1.1"])
+    dns = ok(["getent", "hosts", "google.com"])
+    return gw, inet, dns
+
+def diag():
+    gw, inet, dns = health()
+    o = f"HEALTH gateway={'ok' if gw else 'FAIL'} internet(1.1.1.1)={'ok' if inet else 'FAIL'} dns={'ok' if dns else 'FAIL'}\n"
+    o += run(["ip", "-br", "addr"]) + run(["ip", "route"])
+    o += run(["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "dev"])
+    o += run(["bash", "-c", f"ethtool {IFACE} | grep -E 'Speed|Duplex|Link detected'"])
+    o += run(["bash", "-c", "resolvectl status | head -25"])
+    o += run(["bash", "-c", "journalctl -k -n 400 --no-pager | grep -iE 'igc|eno1' | tail -12"])
+    o += run(["bash", "-c", "ufw status | head -3"])
+    return o
+
+MUT = {
+  "dhcp-renew":        [["nmcli", "dev", "reapply", IFACE]],
+  "nm-reconnect":      [["nmcli", "con", "up", CON]],
+  "nic-bounce":        [["ip", "link", "set", IFACE, "down"], ["sleep", "3"], ["ip", "link", "set", IFACE, "up"]],
+  "restart-networkmanager": [["systemctl", "restart", "NetworkManager"]],
+  "restart-resolved":  [["systemctl", "restart", "systemd-resolved"]],
+  "flush-dns":         [["resolvectl", "flush-caches"]],
+  "restore-lan":       [["/usr/local/sbin/lan_preferred_bootstrap.sh"]],
+}
+HELP = ("verbs (no arguments):\n  diag                read-only status (always allowed)\n"
+        "  help\n" + "".join(f"  {k}\n" for k in MUT) +
+        f"mutating verbs are refused while gateway+internet+DNS all work, and limited to 1 per {COOLDOWN}s.\n"
+        "Firewall changes are intentionally not available; ask the human.\n")
+
+def handle(c):
+    global last_mut
+    pid, uid, gid = struct.unpack("3i", c.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")))
+    verb = c.recv(64).decode(errors="replace").strip()
+    print(f"REQ verb={verb!r} peer pid={pid} uid={uid}", flush=True)
+    with lock:
+        if verb == "diag": out = diag()
+        elif verb in ("help", ""): out = HELP
+        elif verb in MUT:
+            if all(health()):
+                out = "REFUSED: gateway, internet and DNS all work right now; nothing to repair.\n" + diag()
+            elif time.time() - last_mut < COOLDOWN:
+                out = f"REFUSED: cooldown, wait {int(COOLDOWN-(time.time()-last_mut))}s before another repair action.\n"
+            else:
+                last_mut = time.time()
+                out = f"ACTION {verb}\n" + "".join(run(c2, 40) for c2 in MUT[verb])
+                time.sleep(6)
+                out += "\n--- after ---\n" + diag()
+        else: out = f"unknown verb {verb!r}\n" + HELP
+    print(f"RES verb={verb!r} bytes={len(out)}", flush=True)
+    c.sendall(out.encode()); c.close()
+
+def main():
+    os.makedirs(os.path.dirname(SOCK), exist_ok=True)
+    if os.path.exists(SOCK): os.unlink(SOCK)
+    s = socket.socket(socket.AF_UNIX); s.bind(SOCK)
+    os.chown(SOCK, 0, 1000); os.chmod(SOCK, 0o660); s.listen(4)
+    print("netrepaird ready", flush=True)
+    while True:
+        c, _ = s.accept(); c.settimeout(120)
+        threading.Thread(target=lambda c=c: (handle(c) if True else None), daemon=True).start()
+
+main()

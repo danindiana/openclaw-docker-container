@@ -201,6 +201,10 @@ dot -Tsvg diagrams/01_before_after.dot -o diagrams/01_before_after.svg
 
 CI re-renders every `.dot` on push and fails if a committed SVG has drifted from its source.
 
+## Optional: host network repair from inside the sandbox
+
+See [`docs/netrepair.md`](docs/netrepair.md): a root helper behind a read-only unix socket with a fixed verb list, so the agent can repair host networking after an outage without any added container privileges.
+
 ## License
 
 [MIT](LICENSE)
