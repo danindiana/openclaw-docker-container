@@ -191,6 +191,12 @@ STATE=/path/to/state-copy scripts/run.sh   # state dir must be owned by uid 1000
 | 06 | [`model_list_drift`](diagrams/06_model_list_drift.svg) | Frozen list vs runtime discovery |
 | 07 | [`qwen35_context`](diagrams/07_qwen35_context.svg) | The 262144-token primary model setup |
 | 08 | [`verification_matrix`](diagrams/08_verification_matrix.svg) | Allowed and blocked probes |
+| 09 | [`netrepair_architecture`](diagrams/09_netrepair_architecture.svg) | The narrow socket door from sandbox to host networking |
+| 10 | [`netrepair_request_flow`](diagrams/10_netrepair_request_flow.svg) | One request: verb check, health gate, cooldown, audit log |
+| 11 | [`netrepair_verb_ladder`](diagrams/11_netrepair_verb_ladder.svg) | Repair verbs, least to most disruptive (not yet exercised in a real outage) |
+| 12 | [`privilege_options`](diagrams/12_privilege_options.svg) | Rejected privilege grants vs the chosen socket helper |
+| 13 | [`update_failure_chain`](diagrams/13_update_failure_chain.svg) | Why `/update` in the UI fails by design |
+| 14 | [`upgrade_and_rollback`](diagrams/14_upgrade_and_rollback.svg) | Upgrade by image rebuild, with rollback |
 
 Each diagram ships as `.dot`, `.png` and `.svg`. Re-render with:
 

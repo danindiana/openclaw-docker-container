@@ -1,0 +1,20 @@
+digraph netrepair_flow {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=TB, label="One netrepair request, from verb to audit log"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9];
+  v   [label="client sends one verb\n(no arguments)", color="#58a6ff", fillcolor="#13294d"];
+  k   [label="known verb?", shape=diamond, color="#d29922", fillcolor="#1f2937"];
+  rej [label="reject: unknown verb\n(shows help)", color="#f85149"];
+  dg  [label="verb == diag?", shape=diamond, color="#d29922", fillcolor="#1f2937"];
+  ro  [label="run read-only diag\n(always allowed)", color="#3fb950", fillcolor="#1f2937"];
+  h   [label="gateway + internet + DNS\nall healthy?", shape=diamond, color="#d29922", fillcolor="#1f2937"];
+  ref1 [label="REFUSED\nnothing to repair", color="#f0883e"];
+  cd  [label="cooldown\nactive (60 s)?", shape=diamond, color="#d29922", fillcolor="#1f2937"];
+  ref2 [label="REFUSED\nwait N seconds", color="#f0883e"];
+  act [label="run the fixed command(s)\nfor that verb", color="#3fb950", fillcolor="#1f2937"];
+  aft [label="wait 6 s, run diag,\nreturn 'after' output", color="#3fb950", fillcolor="#1f2937"];
+  lg  [label="journal: REQ + RES\n(pid, uid, bytes)", color="#bc8cff", fillcolor="#1f2937"];
+  v -> k; k -> rej [label="no"]; k -> dg [label="yes"]; dg -> ro [label="yes"]; dg -> h [label="no"];
+  h -> ref1 [label="yes"]; h -> cd [label="no"]; cd -> ref2 [label="yes"]; cd -> act [label="no"]; act -> aft;
+  rej -> lg [color="#bc8cff", style=dashed]; ro -> lg [color="#bc8cff", style=dashed]; ref1 -> lg [color="#bc8cff", style=dashed]; ref2 -> lg [color="#bc8cff", style=dashed]; aft -> lg [color="#bc8cff", style=dashed];
+}

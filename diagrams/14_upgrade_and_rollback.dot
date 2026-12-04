@@ -1,0 +1,16 @@
+digraph upgrade {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=TB, label="Upgrading OpenClaw by image rebuild (2026.9.9 to 2026.12.2), with rollback"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9];
+  s1 [label="1. check latest release + provenance\n(npm maintainers, repo URL)", color="#58a6ff", fillcolor="#13294d"];
+  s2 [label="2. back up state folder (tar.gz)\n+ tag current image :2026.9.9", color="#d29922", fillcolor="#1f2937"];
+  s3 [label="3. bump pin in scripts/Dockerfile\ndocker build -t openclaw-sandbox:latest", color="#58a6ff", fillcolor="#13294d"];
+  s4 [label="4. stop + rename old container,\nbash scripts/run.sh", color="#58a6ff", fillcolor="#13294d"];
+  s5 [label="5. first start auto-migrates state DBs in place\n(own pre-migration .bak saved)\nONE-WAY: older version cannot read them", color="#f0883e", fillcolor="#161b22"];
+  s6 [label="6. verify: --version, CLI chat turn, UI HTTP 200,\nhardening flags and mounts unchanged", color="#3fb950", fillcolor="#1f2937"];
+  s7 [label="7. remove old containers\n(keep image tag + state backup)", color="#3fb950", fillcolor="#1f2937"];
+  rb [label="ROLLBACK\nstop new container; restore state tarball;\nrun image openclaw-sandbox:2026.9.9", color="#f85149", fillcolor="#161b22", style="filled,rounded,dashed"];
+  s1 -> s2 -> s3 -> s4 -> s5 -> s6 -> s7;
+  s5 -> rb [style=dashed, color="#f85149", label="if broken"]; s6 -> rb [style=dashed, color="#f85149", label="if fails"];
+  s2 -> rb [style=dotted, color="#d29922", label="provides"];
+}

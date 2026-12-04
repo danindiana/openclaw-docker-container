@@ -1,0 +1,17 @@
+digraph privopts {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=LR, label="Ways to let a sandboxed agent repair the host network, and what each one gives away"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9];
+  q [label="Goal: agent can repair\nhost networking in an outage", color="#58a6ff", fillcolor="#13294d"];
+  subgraph cluster_bad { label="Rejected: widens the sandbox"; style="rounded,dashed"; color="#f85149"; fontcolor="#f85149";
+    o1 [label="--net=host\ncontainer sits in the host network namespace", color="#f85149"];
+    o2 [label="--cap-add NET_ADMIN\nroutes, links, firewall in its own ns\n(the host's, if combined with --net=host)", color="#f85149"];
+    o3 [label="--privileged / sudo / docker.sock\nfull host control", color="#f85149"];
+  }
+  subgraph cluster_ok { label="Chosen: keep the sandbox, add one door"; style="rounded"; color="#3fb950"; fontcolor="#3fb950";
+    ok [label="unix socket to a root helper\nfixed verbs, no args, health-gated,\nrate-limited, audited", color="#3fb950", fillcolor="#1f2937"];
+    keep [label="sandbox flags untouched:\nread-only root, cap-drop ALL,\nno-new-privileges, LAN-blocked egress", color="#3fb950", fillcolor="#1f2937"];
+  }
+  res [label="Residual risk (accepted):\nagent can trigger a network flap\nwhile the network is already broken", color="#d29922", fillcolor="#1f2937"];
+  q -> o1 [color="#f85149"]; q -> o2 [color="#f85149"]; q -> o3 [color="#f85149"]; q -> ok [color="#3fb950"]; ok -> keep; ok -> res [style=dashed, color="#d29922"];
+}

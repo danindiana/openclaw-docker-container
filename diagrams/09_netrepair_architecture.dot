@@ -1,0 +1,20 @@
+digraph netrepair_arch {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=TB, label="netrepair: a narrow door from the sandbox to host networking"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9];
+  subgraph cluster_c { label="OpenClaw container (unchanged hardening)"; style="rounded"; color="#58a6ff"; fontcolor="#58a6ff";
+    agent [label="agent (uid 1000)\nread-only root, cap-drop ALL,\nno-new-privileges", color="#58a6ff", fillcolor="#13294d"];
+    cli   [label="netrepair <verb>\n(node client in state/bin)", color="#58a6ff", fillcolor="#13294d"];
+    mnt   [label="/run/netrepair  (bind mount, :ro)", color="#39c5cf", fillcolor="#0d2e2e"];
+  }
+  sock [label="unix socket\n/run/netrepair/netrepair.sock\nmode 0660, works with network down", color="#39c5cf", fillcolor="#0d2e2e"];
+  subgraph cluster_h { label="Host (root)"; style="rounded"; color="#3fb950"; fontcolor="#3fb950";
+    d    [label="netrepaird (systemd service)\nfixed verb table, NO arguments", color="#3fb950", fillcolor="#1f2937"];
+    gate [label="guards\nhealth gate + 60 s cooldown + lock", color="#d29922", fillcolor="#1f2937"];
+    acts [label="host actions\nnmcli / ip link / systemctl / resolvectl", color="#3fb950", fillcolor="#1f2937"];
+    log  [label="journal log per request\n(verb, peer pid, uid)", color="#bc8cff", fillcolor="#1f2937"];
+  }
+  nope [label="NOT reachable from the door:\nfirewall, SSH, config files,\nsudo, shell", color="#f85149", fillcolor="#161b22", style="filled,rounded,dashed"];
+  agent -> cli; cli -> mnt; mnt -> sock [label="connect()"]; sock -> d; d -> gate; gate -> acts [label="allowed"]; d -> log [color="#bc8cff"];
+  d -> nope [style=dashed, color="#f85149", label="no verb exists"];
+}

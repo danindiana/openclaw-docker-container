@@ -1,0 +1,16 @@
+digraph netrepair_ladder {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=TB, label="Repair verbs, least to most disruptive (intended escalation order; not yet exercised in a real outage)"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9];
+  d  [label="1. diag\nread-only: health, addresses, routes,\nlink state, resolver, recent igc logs", color="#3fb950", fillcolor="#1f2937"];
+  a  [label="2. flush-dns\nresolvectl flush-caches", color="#58a6ff", fillcolor="#13294d"];
+  b  [label="3. restart-resolved\nsystemd-resolved", color="#58a6ff", fillcolor="#13294d"];
+  c  [label="4. dhcp-renew\nnmcli dev reapply (brief link bounce)", color="#d29922", fillcolor="#1f2937"];
+  e  [label="5. nm-reconnect\nnmcli con up", color="#d29922", fillcolor="#1f2937"];
+  f  [label="6. restore-lan\nhost-specific alias + route script", color="#d29922", fillcolor="#1f2937"];
+  g  [label="7. restart-networkmanager\nall managed links flap", color="#f0883e", fillcolor="#161b22"];
+  h  [label="8. nic-bounce\nip link down / up on the NIC", color="#f0883e", fillcolor="#161b22"];
+  s  [label="stop and report to the human\nfirewall, SSH, config edits, cable/port faults", color="#f85149", fillcolor="#161b22", style="filled,rounded,dashed"];
+  d -> a -> b -> c -> e -> f -> g -> h -> s;
+  d -> s [style=dashed, color="#f85149", label="healthy, or needs\nout-of-scope fix"];
+}

@@ -1,0 +1,14 @@
+digraph updatefail {
+    graph [bgcolor="#0d1117", fontname="Helvetica", fontcolor="#e6edf3", labelloc="t", fontsize=20, rankdir=TB, label="Why '/update' in the UI shows 'couldn't produce or deliver a reply' (expected, not a bug)"];
+    node  [fontname="Helvetica", fontcolor="#e6edf3", color="#30363d", style="filled,rounded", shape=box, penwidth=2, margin="0.25,0.18", fillcolor="#161b22"];
+    edge  [color="#8b949e", fontname="Helvetica", fontcolor="#adbac7", penwidth=1.6, arrowsize=0.9];
+  u  [label="user types /update\nin the chat UI", color="#58a6ff", fillcolor="#13294d"];
+  bi [label="built-in command\nnot sent to the model", color="#58a6ff", fillcolor="#13294d"];
+  rr [label="update.run tries to write\n/usr/local/lib/node_modules", color="#d29922", fillcolor="#1f2937"];
+  ro [label="root filesystem is read-only\n(--read-only, cap-drop ALL)", color="#3fb950", fillcolor="#1f2937"];
+  er [label="EACCES\nlogged as ERROR, status=skipped", color="#f0883e"];
+  msg [label="generic UI message:\n'couldn't produce or deliver a reply'\n(misleading: no reply was attempted)", color="#f85149"];
+  fix [label="correct path: bump version pin in Dockerfile,\ndocker build, re-run scripts/run.sh\n(see diagram 14)", color="#3fb950", fillcolor="#1f2937"];
+  chat [label="normal chat messages are unaffected\n(verified with a CLI turn)", color="#3fb950", fillcolor="#1f2937"];
+  u -> bi -> rr -> ro -> er -> msg; msg -> fix [style=dashed, color="#3fb950"]; bi -> chat [style=dashed, color="#3fb950", label="other input"];
+}
