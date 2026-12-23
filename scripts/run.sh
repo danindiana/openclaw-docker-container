@@ -1,4 +1,5 @@
 #!/bin/sh
+set -e
 # Create the network, then start the hardened OpenClaw gateway container.
 # Prereqs: image built (docker build -t openclaw-sandbox:latest scripts/), egress unit installed,
 # UFW rule:  sudo ufw allow from 172.31.0.0/24 to any port 11434 proto tcp

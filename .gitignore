@@ -2,6 +2,7 @@
 *.swp
 *~
 *.tgz
+*.bak*
 state/
 openclaw.json*
 .openclaw/

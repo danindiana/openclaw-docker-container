@@ -1,7 +1,7 @@
 #!/bin/sh
 # Egress policy for the OpenClaw container network (docker network "openclaw-sbx", 172.31.0.0/24).
 # Blocks private/link-local/CGNAT destinations (LAN, other containers, cloud metadata); internet stays open.
-# Idempotent. Usage: hermes-sandbox-egress.sh start|stop
+# Idempotent. Usage: openclaw-sandbox-egress.sh start|stop
 SUBNET=172.31.0.0/24
 CHAIN=OPENCLAW-SBX-EGRESS
 case "$1" in
